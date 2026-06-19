@@ -7,6 +7,16 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Simple API key protection. If API_KEY is set, every request must send
+// a matching X-API-Key header. If unset, the proxy stays open (no break).
+const API_KEY = process.env.API_KEY;
+app.use((req, res, next) => {
+  if (API_KEY && req.headers['x-api-key'] !== API_KEY) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+  next();
+});
+
 // Token endpoint
 app.post('/token', async (req, res) => {
   try {
